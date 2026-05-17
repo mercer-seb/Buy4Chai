@@ -11,6 +11,7 @@ import { initPayment as initRazorpay, gatewayCapabilities as razorpayCaps } from
 import { initPayment as initDodo, checkDodoReturn, gatewayCapabilities as dodoCaps } from './gateways/dodo.js';
 import { getUPIUrl, gatewayCapabilities as upiCaps } from './gateways/upi-direct.js';
 import { initPayment as initManual, gatewayCapabilities as manualCaps } from './gateways/manual-links.js';
+import { initPayment as initWise, gatewayCapabilities as wiseCaps } from './gateways/wise.js';
 
 /* ─── Shared UI Logic ─────────────────────────────────────────── */
 
@@ -26,7 +27,8 @@ const SOCIAL_LABEL = { github: 'GitHub', twitter: 'Twitter', linkedin: 'LinkedIn
 const GATEWAY_NAMES = {
   'razorpay': 'Razorpay',
   'dodo': 'Dodo Payments',
-  'manual-links': 'Payment Link'
+  'manual-links': 'Payment Link',
+  'wise': 'Wise'
 };
 
 /**
@@ -51,7 +53,8 @@ export default function SupporterPage({ dark, toggleDark }) {
 
   const currentGatewayCaps = config.gateway === 'razorpay' ? razorpayCaps : 
                             (config.gateway === 'dodo' ? dodoCaps : 
-                            (config.gateway === 'manual-links' ? manualCaps : null));
+                            (config.gateway === 'manual-links' ? manualCaps :
+                            (config.gateway === 'wise' ? wiseCaps : null)));
   const supportsCustom = currentGatewayCaps?.supportsCustomAmount ?? upiCaps.supportsCustomAmount;
 
   // Derived amount based on preset selection or custom input (always in USD internally)
@@ -104,6 +107,9 @@ export default function SupporterPage({ dark, toggleDark }) {
       } else if (config.gateway === 'manual-links') {
         // Manual links handle checkout via external redirect
         await initManual(amtPrimary, config);
+      } else if (config.gateway === 'wise') {
+        // Wise handles checkout via external redirect
+        await initWise(amtPrimary * 100, config);
       } else {
         throw new Error(`Unknown gateway: "${config.gateway}"`);
       }
